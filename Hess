@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HESS | مصنع بطاريات الليثيوم وحلول الطاقة</title>
+    <!-- استدعاء خطوط تجوال من جوجل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- استدعاء Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        'hess-blue': '#0A2342',
+                        'hess-green': '#00964A',
+                        'tesla-dark': '#171a20',
+                        'tesla-gray': '#393c41',
+                        'tesla-light': '#f4f4f4'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* إعدادات التمرير على طريقة موقع تسلا (Snap Scrolling) */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: #f4f4f4;
+            scroll-behavior: smooth;
+        }
+
+        .scroll-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        .snap-section {
+            height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        /* خلفيات الأقسام */
+        .bg-hero { background: url('http://googleusercontent.com/image_collection/image_retrieval/10797382462334835555') center/cover no-repeat; }
+        .bg-solar { background: url('https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=2072&auto=format&fit=crop') center/cover no-repeat; }
+        
+        .overlay-dark {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(10, 35, 66, 0.6);
+            z-index: 1;
+        }
+
+        /* حركات الظهور (Animations) */
+        .fade-in-up {
+            animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* تنسيق الأزرار المشابه لتسلا */
+        .btn-primary {
+            background-color: #171a20;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #393c41;
+        }
+        
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #171a20;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+
+        /* صورة المنتج */
+        .product-image {
+            max-height: 42vh;
+            object-fit: contain;
+            margin: 0 auto;
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.15));
+            transition: transform 0.5s ease;
+        }
+        .product-image:hover { transform: scale(1.02); }
+
+        /* تنسيق الأرقام (المواصفات) */
+        .spec-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .spec-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #171a20;
+            direction: ltr;
+        }
+        @media (min-width: 768px) {
+            .spec-value { font-size: 1.75rem; }
+        }
+        .spec-label {
+            font-size: 0.875rem;
+            color: #4b5563;
+            margin-top: 0.25rem;
+        }
+        .spec-value.text-white { color: #ffffff; }
+        .spec-label.text-gray-300 { color: #d1d5db; }
+
+        /* حقول الإدخال ستايل تسلا */
+        .tesla-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #d1d5db;
+            padding: 12px 0;
+            font-size: 1rem;
+            color: #171a20;
+            transition: border-color 0.3s ease;
+            outline: none;
+        }
+        .tesla-input:focus { border-bottom-color: #00964A; }
+        .tesla-input::placeholder { color: #9ca3af; font-weight: 500; }
+    </style>
+</head>
+<body class="text-tesla-dark antialiased">
+
+    <!-- القائمة العلوية (Header) -->
+    <header class="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-6 md:px-12 py-4 transition-all duration-500" id="navbar">
+        <!-- اللوجو -->
+        <a href="#hero" class="flex-shrink-0 z-50" onclick="document.getElementById('hero').scrollIntoView();">
+            <img src="English logo.png" alt="HESS Logo" class="h-8 md:h-10 object-contain" onerror="this.outerHTML='<h1 class=\'text-3xl font-black tracking-widest text-hess-blue\'>HESS</h1>'">
+        </a>
+
+        <!-- روابط المنتجات (تختفي في الموبايل) -->
+        <nav class="hidden lg:flex space-x-5 space-x-reverse font-bold text-[15px] tracking-wide z-50 text-white" id="nav-links">
+            <a href="#partnership" class="hover:text-hess-green transition-colors">عن الشركة</a>
+            <a href="#wall-mounted" class="hover:text-hess-green transition-colors">التثبيت الجداري</a>
+            <a href="#rack-cabinet" class="hover:text-hess-green transition-colors">كابينة الأرفف</a>
+            <a href="#industrial" class="hover:text-hess-green transition-colors">الأنظمة الصناعية</a>
+            <a href="#solar-panels" class="hover:text-hess-green transition-colors">الألواح الشمسية</a>
+            <a href="#inverters" class="hover:text-hess-green transition-colors">الإنفرترات</a>
+            <a href="#calculator" class="hover:text-hess-green transition-colors">حاسبة الطاقة</a>
+        </nav>
+
+        <!-- روابط إضافية والقائمة الجانبية -->
+        <div class="flex items-center space-x-4 space-x-reverse font-bold text-[15px] z-50 text-white" id="nav-actions">
+            <a href="#contact" class="hidden md:block hover:text-hess-green transition-colors" onclick="document.getElementById('contact').scrollIntoView();">تواصل معنا</a>
+            <button class="bg-black/20 hover:bg-black/40 px-4 py-1.5 rounded backdrop-blur-sm transition-colors">القائمة</button>
+        </div>
+    </header>
+
+    <!-- حاوية التمرير -->
+    <main class="scroll-container">
+
+        <!-- 1. القسم الأول: الواجهة الرئيسية -->
+        <section id="hero" class="snap-section bg-hero" data-theme="dark">
+            <div class="overlay-dark"></div>
+            
+            <div class="relative z-10 flex flex-col items-center pt-[18vh] text-center px-4">
+                <h1 class="text-5xl md:text-7xl font-black mb-4 fade-in-up text-white tracking-wide">مستقبل الطاقة</h1>
+                <p class="text-xl md:text-2xl font-bold text-gray-200 fade-in-up delay-100">حلول تخزين الطاقة الهجينة المتقدمة. صُنع في مصر.</p>
+            </div>
+            
+            <div class="relative z-10 flex-grow"></div>
+
+            <div class="relative z-10 flex flex-col items-center pb-12 px-4 w-full">
+                <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto fade-in-up delay-300">
+                    <button onclick="document.getElementById('wall-mounted').scrollIntoView();" class="bg-white text-hess-blue w-full sm:w-64 py-3 rounded text-sm font-bold uppercase transition-all hover:bg-gray-200">اكتشف منتجاتنا</button>
+                    <button onclick="document.getElementById('partnership').scrollIntoView();" class="bg-black/40 text-white backdrop-blur-md border border-white/20 w-full sm:w-64 py-3 rounded text-sm font-bold uppercase transition-all hover:bg-black/60">الشراكة مع الهيئة</button>
+                </div>
+                <div class="mt-8 animate-bounce text-white cursor-pointer" onclick="document.getElementById('partnership').scrollIntoView();">
+                    <i class="fa-solid fa-chevron-down text-3xl"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. قسم الشراكة (الجديد) -->
+        <section id="partnership" class="snap-section bg-white" data-theme="light">
+            <div class="relative z-10 flex flex-col items-center pt-[18vh] text-center px-4 fade-in-up">
+                <h2 class="text-4xl md:text-5xl font-black mb-4 text-hess-blue">شراكة استراتيجية للتوطين</h2>
+                <p class="text-lg md:text-xl font-bold text-gray-500 max-w-3xl leading-relaxed">
+                    تعاون استراتيجي يجمع بين تكنولوجيا <span class="text-hess-green">HESS</span> المتقدمة وعراقة <span class="text-hess-blue">الهيئة العربية للتصنيع</span>، لإنتاج أنظمة طاقة مستدامة بأعلى المعايير العالمية وبأيادي مصرية.
+                </p>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 mt-16 fade-in-up delay-100">
+                     <!-- HESS Logo representation -->
+                     <img src="English logo.png" class="h-16 md:h-24 object-contain" alt="HESS" onerror="this.outerHTML='<h2 class=\'text-5xl font-black text-hess-blue\'>HESS</h2>'">
+                     
+                     <span class="text-3xl font-light text-gray-300 hidden md:block">X</span>
+                     <div class="h-px w-20 bg-gray-300 md:hidden"></div>
+                     
+                     <!-- AOI Logo representation (Text as fallback/placeholder for AOI) -->
+                     <div class="text-center">
+                         <h2 class="text-3xl md:text-4xl font-black text-hess-blue uppercase tracking-widest">AOI</h2>
+                         <p class="text-sm font-bold text-gray-500 mt-1">الهيئة العربية للتصنيع</p>
+                     </div>
+                </div>
+            </div>
+            
+            <div class="relative z-10 flex-grow"></div>
+
+            <div class="relative z-10 flex flex-col items-center pb-12 px-4 w-full fade-in-up delay-200">
+                <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                    <button onclick="document.getElementById('wall-mounted').scrollIntoView();" class="btn-primary w-full sm:w-64 py-3 rounded text-sm font-bold uppercase tracking-wider">تصفح المنتجات المعتمدة</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. القسم الثالث: التثبيت الجداري -->
+        <section id="wall-mounted" class="snap-section bg-tesla-light" data-theme="light">
+            <div class="relative z-10 flex flex-col items-center pt-[14vh] text-center px-4 fade-in-up">
+                <h2 class="text-4xl md:text-5xl font-black mb-1 text-hess-blue">E05C8+ Wall-Mounted</h2>
+                <p class="text-lg font-bold text-gray-500 mb-6">بطاريات التثبيت الجداري السكنية والتجارية</p>
+                
+                <div class="flex gap-6 md:gap-16 mt-2">
+                    <div class="spec-item">
+                        <span class="spec-value">5.12 kWh</span>
+                        <span class="spec-label">سعة الطاقة</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-value">85 min</span>
+                        <span class="spec-label">شحن فائق السرعة</span>
+                    </div>
+                    <div class="spec-item hidden md:flex">
+                        <span class="spec-value">6,000+</span>
+                        <span class="spec-label">دورة حياة</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative z-10 flex-grow flex items-center justify-center px-4 mt-4 fade-in-up delay-100">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/10787393579024722372" alt="بطارية تثبيت جداري" class="product-image">
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center pb-12 px-4 w-full fade-in-up delay-200">
+                <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                    <button class="btn-primary w-full sm:w-64 py-3 rounded text-sm font-bold uppercase tracking-wider">طلب عرض سعر</button>
+                    <button class="btn-secondary w-full sm:w-64 py-3 rounded text-sm font-bold uppercase tracking-wider">المواصفات الفنية</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. القسم الرابع: كابينة الأرفف -->
+        <section id="rack-cabinet" class="snap-section bg-white" data-theme="light">
+            <div class="relative z-10 flex flex-col items-center pt-[14vh] text-center px-4 fade-in-up">
+                <h2 class="text-4xl md:text-5xl font-black mb-1 text-hess-blue">Rack Cabinet Series</h2>
+                <p class="text-lg font-bold text-gray-500 mb-6">طاقة احتياطية ممتدة للشركات والأحمال الحرجة</p>
+                
+                <div class="flex gap-6 md:gap-16 mt-2">
+                    <div class="spec-item">
+                        <span class="spec-value">7.17 kWh</span>
+                        <span class="spec-label">سعة (E07C8+)</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-value text-hess-green">+20%</span>
+                        <span class="spec-label">زيادة مدة التفريغ</span>
+                    </div>
+                    <div class="spec-item hidden md:flex">
+                        <span class="spec-value">25.6 V</span>
+                        <span class="spec-label">الجهد التشغيلي</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative z-10 flex-grow flex items-center justify-center px-4 mt-4 fade-in-up delay-100">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/14156808045027512431" alt="كابينة بطاريات أرفف 5 كيلو" class="product-image mr-4">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/8749455346520406561" alt="كابينة بطاريات أرفف 7 كيلو" class="product-image hidden md:block">
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center pb-12 px-4 w-full fade-in-up delay-200">
+                <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                    <button class="btn-primary w-full sm:w-64 py-3 rounded text-sm font-bold uppercase tracking-wider">طلب عرض سعر</button>
+                    <button class="btn-secondary w-full sm:w-64 py-3 rounded text-sm font-bold uppercase tracking-wider">المواصفات الفنية</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. القسم الخامس: الأنظمة الصناعية -->
+        <section id="industrial" class="snap-section bg-tesla-dark" data-theme="dark">
+            <div class="relative z-10 flex flex-col items-center pt-[14vh] text-center px-4 fade-in-up">
+                <h2 class="text-4xl md:text-5xl font-black mb-1 text-white">All-In-One Industrial</h2>
+                <p class="text-lg font-bold text-gray-400 mb-6">محطات الشحن، المصانع، والمشروعات الكبرى</p>
+                
+                <div class="flex gap-6 md:gap-16 mt-2">
+                    <div class="spec-item">
+                        <span class="spec-value text-white">57.3 kWh</span>
+                        <span class="spec-label text-gray-300">سعة ضخمة (E60C16+)</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-value text-white">55 kW</span>
+                        <span class="spec-label text-gray-300">أقصى قدرة تفريغ</span>
+                    </div>
+                    <div class="spec-item hidden md:flex">
+                        <span class="spec-value text-white">51.2 V</span>
+                        <span class="spec-label text-gray-300">نظام متكامل</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative z-10 flex-grow flex items-center justify-center px-4 mt-4 fade-in-up delay-100">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/3397508709005980421" alt="نظام بطاريات صناعي متكامل" class="product-image drop-shadow-2xl">
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center pb-12 px-4 w-full fade-in-up delay-200">
+                <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                    <button class="bg-white text-black w-full sm:w-64 py-3 rounded text-sm font-bold uppercase tracking-wider hover:bg-gray-200 transition-colors">تواصل مع قسم المشاريع</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. القسم السادس: الألواح الشمسية (توسيع) -->
+        <section id="solar-panels" class="snap-section bg-solar" data-theme="dark">
+            <div class="overlay-dark" style="background: rgba(0,0,0,0.5);"></div>
+            <div class="relative z-10 flex flex-col items-center pt-[14vh] text-center px-4 fade-in-up">
+                <h2 class="text-4xl md:text-6xl font-black mb-2 text-white drop-shadow-lg">الألواح الشمسية</h2>
+                <p class="text-lg md:text-xl font-bold text-gray-200 mb-6 drop-shadow-md">مجموعة متكاملة من ألواح Monocrystalline و N-Type و Bifacial.</p>
+                
+                <div class="flex gap-6 md:gap-16 mt-4">
+                    <div class="spec-item">
+                        <span class="spec-value text-white drop-shadow-md">670W+</span>
+                        <span class="spec-label text-gray-100 drop-shadow-md">أقصى قدرة للوح</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-value text-white drop-shadow-md">22.5%</span>
+                        <span class="spec-label text-gray-100 drop-shadow-md">كفاءة التحويل</span>
+                    </div>
+                    <div class="spec-item hidden md:flex">
+                        <span class="spec-value text-white drop-shadow-md">Tier 1</span>
+                        <span class="spec-label text-gray-100 drop-shadow-md">تصنيف الخلايا</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative z-10 flex-grow"></div>
+
+            <div class="relative z-10 flex flex-col items-center pb-12 px-4 w-full justify-end fade-in-up delay-200">
+                <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                    <button class="bg-white/90 text-hess-blue w-full sm:w-64 py-3 rounded text-sm font-bold uppercase tracking-wider hover:bg-white transition-colors">استكشف الأنظمة الشمسية</button>
+                    <button class="bg-black/40 text-white backdrop-blur-md border border-white/20 w-full sm:w-64 py-3 rounded text-sm font-bold uppercase transition-all hover:bg-black/60">تحميل كتالوج الألواح</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. القسم السابع: الإنفرترات (توسيع) -->
+        <section id="inverters" class="snap-section bg-tesla-light" data-theme="light">
+            <div class="relative z-10 flex flex-col items-center pt-[14vh] text-center px-4 fade-in-up">
+                <h2 class="text-4xl md:text-5xl font-black mb-1 text-hess-blue">Smart Inverters</h2>
+                <p class="text-lg font-bold text-gray-500 mb-6">مجموعة واسعة من أجهزة الإنفرتر (On-Grid, Off-Grid, Hybrid)</p>
+                
+                <div class="flex gap-6 md:gap-16 mt-2">
+                    <div class="spec-item">
+                        <span class="spec-value">3 - 100 kW</span>
+                        <span class="spec-label">نطاق القدرات المتاحة</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-value">98.4%</span>
+                        <span class="spec-label">كفاءة الأداء (MPPT)</span>
+                    </div>
+                    <div class="spec-item hidden md:flex">
+                        <span class="spec-value">IP65</span>
+                        <span class="spec-label">مقاومة الظروف القاسية</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- تمثيل لعدة أنواع من الإنفرترات -->
+            <div class="relative z-10 flex-grow flex flex-wrap items-center justify-center gap-6 px-4 mt-8 fade-in-up delay-100">
+                 <!-- Hybrid Inverter -->
+                 <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-hess-green flex flex-col items-center w-56 transform transition hover:-translate-y-2">
+                     <i class="fa-solid fa-microchip text-5xl text-hess-blue mb-3"></i>
+                     <h3 class="text-lg font-bold text-gray-800">Hybrid Series</h3>
+                     <p class="text-xs text-gray-500 mt-1 text-center">أقصى توفير مع البطاريات والشبكة</p>
+                 </div>
+                 <!-- On-Grid Inverter -->
+                 <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-hess-blue flex flex-col items-center w-56 transform transition hover:-translate-y-2 hidden sm:flex">
+                     <i class="fa-solid fa-solar-panel text-5xl text-gray-600 mb-3"></i>
+                     <h3 class="text-lg font-bold text-gray-800">On-Grid Series</h3>
+                     <p class="text-xs text-gray-500 mt-1 text-center">مثالي للمصانع ومحطات التصدير</p>
+                 </div>
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center pb-12 px-4 w-full fade-in-up delay-200">
+                <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                    <button class="btn-primary w-full sm:w-64 py-3 rounded text-sm font-bold uppercase tracking-wider transition-all">اطلب نظامك الآن</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. القسم الثامن: حاسبة الطاقة الذكية -->
+        <section id="calculator" class="snap-section bg-tesla-light" data-theme="light">
+            <div class="relative z-10 flex flex-col items-center pt-[14vh] text-center px-4 fade-in-up">
+                <h2 class="text-4xl md:text-5xl font-black mb-2 text-hess-blue">حاسبة الطاقة الذكية</h2>
+                <p class="text-lg font-bold text-gray-500 mb-2">أدخل استهلاكك لمعرفة النظام الأمثل لك (بطاريات، ألواح، وإنفرتر).</p>
+            </div>
+            
+            <div class="relative z-10 flex-grow flex items-center justify-center w-full px-4 md:px-12 fade-in-up delay-100">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 w-full max-w-5xl items-center bg-white p-8 md:p-10 rounded-2xl shadow-xl border-t-4 border-hess-green">
+                    
+                    <!-- حقول الإدخال -->
+                    <div class="flex flex-col space-y-6 border-l-0 lg:border-l-2 border-gray-100 pl-0 lg:pl-8">
+                        <div>
+                            <label class="block text-sm font-bold text-hess-blue mb-2">إجمالي الاستهلاك اليومي (كيلوواط/ساعة - kWh)</label>
+                            <input type="number" id="daily-consumption" placeholder="مثال: 15" class="tesla-input bg-gray-50 px-4 rounded-t-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-hess-blue mb-2">أقصى حمل كهربائي (كيلوواط - kW)</label>
+                            <input type="number" id="max-load" placeholder="مثال: 5" class="tesla-input bg-gray-50 px-4 rounded-t-md">
+                        </div>
+                        <button type="button" onclick="calculateSystem()" class="btn-primary w-full py-4 rounded text-sm font-bold uppercase tracking-wider mt-4">احسب النظام الأمثل</button>
+                    </div>
+
+                    <!-- النتائج -->
+                    <div id="calc-results" class="flex flex-col space-y-6 opacity-40 transition-opacity duration-500">
+                        <div class="border-r-4 border-hess-green pr-4">
+                            <h4 class="text-sm text-gray-500 font-bold mb-1">البطارية المقترحة (HESS)</h4>
+                            <p id="res-battery" class="text-xl md:text-2xl font-black text-hess-blue">---</p>
+                            <p class="text-xs text-hess-green font-bold mt-1">الضمان: 8 سنوات (أداء يفوق BESS العادي)</p>
+                        </div>
+                        <div class="border-r-4 border-hess-blue pr-4">
+                            <h4 class="text-sm text-gray-500 font-bold mb-1">الإنفرتر الذكي</h4>
+                            <p id="res-inverter" class="text-xl md:text-2xl font-black text-hess-blue">---</p>
+                            <p class="text-xs text-hess-green font-bold mt-1">الضمان: 5 سنوات استبدال</p>
+                        </div>
+                        <div class="border-r-4 border-yellow-500 pr-4">
+                            <h4 class="text-sm text-gray-500 font-bold mb-1">الألواح الشمسية</h4>
+                            <p id="res-panels" class="text-xl md:text-2xl font-black text-hess-blue">---</p>
+                            <p class="text-xs text-yellow-600 font-bold mt-1">الضمان: 25 سنة كفاءة تشغيل</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative z-10 flex flex-col items-center pb-8 px-4 w-full fade-in-up delay-200">
+                 <div class="animate-bounce text-hess-blue cursor-pointer" onclick="document.getElementById('contact').scrollIntoView();">
+                    <i class="fa-solid fa-chevron-down text-3xl"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. القسم التاسع: تواصل معنا (Contact) + الفوتر -->
+        <section id="contact" class="snap-section bg-white" data-theme="light">
+            <div class="relative z-10 flex flex-col items-center pt-[12vh] text-center px-4 fade-in-up">
+                <h2 class="text-4xl md:text-5xl font-black mb-2 text-hess-blue">تواصل معنا</h2>
+                <p class="text-lg font-bold text-gray-500">فريق مهندسي ومبيعات HESS جاهز لتلبية طلباتك.</p>
+            </div>
+            
+            <div class="relative z-10 flex-grow flex items-center justify-center w-full px-4 md:px-12 mt-6 fade-in-up delay-100">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 w-full max-w-5xl items-center">
+                    
+                    <!-- معلومات الاتصال -->
+                    <div class="flex flex-col space-y-6 text-right order-2 lg:order-1">
+                        <div class="flex items-start gap-4">
+                            <i class="fa-solid fa-location-dot text-2xl text-hess-green mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-hess-blue text-xl">المقر الرئيسي</h4>
+                                <p class="text-gray-500 mt-1">القاهرة، جمهورية مصر العربية</p>
+                                <p class="text-xs text-gray-400">بالشراكة مع الهيئة العربية للتصنيع</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <i class="fa-solid fa-phone text-2xl text-hess-green mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-hess-blue text-xl">المبيعات والدعم الفني</h4>
+                                <p class="text-gray-500 mt-1" dir="ltr">+971 50 402 5717</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <i class="fa-solid fa-envelope text-2xl text-hess-green mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-hess-blue text-xl">البريد الإلكتروني</h4>
+                                <p class="text-gray-500 mt-1" dir="ltr">info@theecopower.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <i class="fa-solid fa-globe text-2xl text-hess-green mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-hess-blue text-xl">الموقع الإلكتروني</h4>
+                                <p class="text-gray-500 mt-1" dir="ltr">www.HESS.com</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- نموذج التواصل (Tesla Style Form) -->
+                    <div class="bg-tesla-light p-8 md:p-10 rounded-2xl order-1 lg:order-2">
+                        <form class="flex flex-col space-y-6">
+                            <input type="text" placeholder="الاسم بالكامل" class="tesla-input">
+                            <input type="email" placeholder="البريد الإلكتروني" class="tesla-input" dir="rtl">
+                            <input type="tel" placeholder="رقم الهاتف" class="tesla-input" dir="rtl">
+                            <textarea placeholder="رسالتك أو استفسارك..." rows="3" class="tesla-input resize-none"></textarea>
+                            <button type="button" class="btn-primary w-full py-4 rounded text-sm font-bold uppercase tracking-wider mt-4">إرسال الطلب</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الفوتر النهائي -->
+            <footer class="w-full bg-white text-center py-6 border-t border-gray-200 z-20">
+                <div class="flex flex-col md:flex-row justify-center items-center gap-4 text-sm font-bold text-gray-600">
+                    <span>HESS &copy; 2026</span>
+                    <span class="hidden md:inline">|</span>
+                    <span>صُنع بفخر في مصر بشراكة مع <span class="text-hess-green">الهيئة العربية للتصنيع</span></span>
+                    <span class="hidden md:inline">|</span>
+                    <a href="#" class="hover:text-hess-blue transition">سياسة الخصوصية</a>
+                    <a href="#" class="hover:text-hess-blue transition">الشروط والأحكام</a>
+                </div>
+            </footer>
+        </section>
+
+    </main>
+
+    <!-- سكريبت إدارة ألوان القائمة العلوية بناءً على السمة (Theme) -->
+    <script>
+        const scrollContainer = document.querySelector('.scroll-container');
+        const navbar = document.getElementById('navbar');
+        const navLinks = document.getElementById('nav-links');
+        const navActions = document.getElementById('nav-actions');
+        
+        // استخدام Intersection Observer لتحديد القسم النشط
+        const observerOptions = {
+            root: scrollContainer,
+            threshold: 0.5 // التفعيل عندما يكون القسم مرئي بنسبة 50%
+        };
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const theme = entry.target.getAttribute('data-theme');
+                    
+                    // إعادة تشغيل حركات الـ Animation
+                    const elements = entry.target.querySelectorAll('.fade-in-up');
+                    elements.forEach(el => {
+                        el.style.animation = 'none';
+                        el.offsetHeight; /* trigger reflow */
+                        el.style.animation = null; 
+                    });
+
+                    // تغيير لون القائمة العلوية بناءً على سمة القسم (Dark/Light)
+                    if (theme === 'light') {
+                        navbar.classList.add('bg-white/90', 'shadow-sm', 'backdrop-blur-md');
+                        navLinks.classList.remove('text-white');
+                        navLinks.classList.add('text-tesla-dark');
+                        navActions.classList.remove('text-white');
+                        navActions.classList.add('text-tesla-dark');
+                    } else {
+                        navbar.classList.remove('bg-white/90', 'shadow-sm', 'backdrop-blur-md');
+                        navLinks.classList.remove('text-tesla-dark');
+                        navLinks.classList.add('text-white');
+                        navActions.classList.remove('text-tesla-dark');
+                        navActions.classList.add('text-white');
+                    }
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.snap-section').forEach((section) => {
+            sectionObserver.observe(section);
+        });
+
+        // دالة حاسبة الطاقة التفاعلية
+        function calculateSystem() {
+            const dailyKWh = parseFloat(document.getElementById('daily-consumption').value);
+            const maxLoadKW = parseFloat(document.getElementById('max-load').value);
+
+            if(!dailyKWh || !maxLoadKW) {
+                alert('عفواً، يرجى إدخال قيم صحيحة للاستهلاك والأحمال قبل إجراء الحساب.');
+                return;
+            }
+
+            let batteryRes = "";
+            let inverterRes = "";
+            let panelsRes = "";
+
+            // 1. حساب البطارية (بناءً على موديلات HESS الفعالة بكفاءة DOD 96%)
+            if (dailyKWh <= 5) {
+                batteryRes = "1x بطارية التثبيت الجداري E05C8+ (5.12 kWh)";
+            } else if (dailyKWh <= 7.5) {
+                batteryRes = "1x كابينة أرفف E07C8+ (7.17 kWh)";
+            } else if (dailyKWh <= 10.5) {
+                batteryRes = "2x بطارية التثبيت الجداري E05C8+ (10.24 kWh)";
+            } else if (dailyKWh <= 15) {
+                batteryRes = "1x نظام صناعي All-In-One E15C16+ (14.3 kWh)";
+            } else if (dailyKWh <= 30) {
+                batteryRes = "2x نظام صناعي All-In-One E15C16+ (28.6 kWh)";
+            } else if (dailyKWh <= 60) {
+                batteryRes = "1x نظام ضخم E60C16+ (57.3 kWh)";
+            } else {
+                batteryRes = "نظام صناعي مخصص (يرجى التواصل لعمل دراسة فنية)";
+            }
+
+            // 2. حساب الإنفرتر (بناءً على أقصى حمل تشغيلي)
+            if (maxLoadKW <= 3) inverterRes = "إنفرتر هجين ذكي (Hybrid 3kW)";
+            else if (maxLoadKW <= 5) inverterRes = "إنفرتر هجين ذكي (Hybrid 5kW)";
+            else if (maxLoadKW <= 8) inverterRes = "إنفرتر هجين ذكي (Hybrid 8kW)";
+            else if (maxLoadKW <= 12) inverterRes = "إنفرتر هجين ذكي (Hybrid 12kW)";
+            else if (maxLoadKW <= 20) inverterRes = "إنفرتر صناعي (Hybrid 20kW)";
+            else inverterRes = "محطة إنفرترات مخصصة (>20kW)";
+
+            // 3. حساب الألواح الشمسية (بافتراض 5 ساعات شمس، ألواح 670W N-Type)
+            const requiredSolarKW = dailyKWh / 5;
+            const numPanels = Math.ceil((requiredSolarKW * 1000) / 670);
+            panelsRes = `${numPanels > 0 ? numPanels : 1}x ألواح N-Type عالية الكفاءة (670W)`;
+
+            // تحديث النتائج في واجهة المستخدم
+            document.getElementById('res-battery').innerText = batteryRes;
+            document.getElementById('res-inverter').innerText = inverterRes;
+            document.getElementById('res-panels').innerText = panelsRes;
+
+            // إظهار النتائج بشفافية كاملة للفت انتباه العميل
+            const resultsDiv = document.getElementById('calc-results');
+            resultsDiv.classList.remove('opacity-40');
+            resultsDiv.classList.add('opacity-100');
+        }
+    </script>
+</body>
+</html>
